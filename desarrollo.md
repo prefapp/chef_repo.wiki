@@ -1,42 +1,35 @@
 MONTANDO UN ENTORNO DE DESARROLLO DE CHEF CON DOCKER
-====================================================
-Con este tutorial non fai falta ruby nin chef instalado no anfitrion, xa que vamos a usar un container ca imaxen 4eixos/cookbooks_dev, 
-dende onde lanzar test-kitchen co driver de docker, o cal vai a crear novos containers para facer as probas a traves do docker do anfitrion
+-----------------------------------------------------
+Con este tutorial non fai falta ruby nin chef instalado no anfitrion, xa que vamos a usar un container ca imaxen 4eixos/cookbooks_dev, dende onde lanzar test-kitchen co driver de docker, o cal vai a crear novos containers para facer as probas a traves do docker do anfitrion
 
-0) Se necesita ter docker instalado no pc e configuralo para que escoite nun socket tcp.
+0) Se necesita ter docker instalado na maquina de desenrolo
 
-por exemplo:
+que escoite nun socket unix:
 
 ```
 # /etc/default/docker
 
-DOCKER_OPTS="-H 0.0.0.0:4243 -H unix:///var/run/docker.sock"
+DOCKER_OPTS="-H unix:///var/run/docker.sock"
 ```
 
-1) Clonar o repositorio de cookbooks nun directorio da máquina de traballo:
-p.ex /home/juan/cookbooks
+1) Clonamos o repositorio de cookbooks nun directorio da máquina de traballo:
+p.ex /home/alambike/chef_repo
 
 ```
-> git clone --recursive git://github.com/prefapp/cookbooks.git /home/juan/cookbooks
-
-> cd /home/juan/cookbooks
-
-> git submodule foreach -q --recursive 'branch="$(git config -f $toplevel/.gitmodules submodule.$name.branch)"; git checkout $branch'
-
+> git clone git://github.com/prefapp/chef_repo.git /home/alambike/chef_repo
 ```
 
 1b) Si xa está clonado se poden actualizar os cookbooks cos últimos cambios con 
 ```
-> git submodule update --remote
+> git pull origin master
 ```
 
-2) Crear un docker ca imaxen 4eixos/cookbooks_dev, co directorio donde están os repos dos cookbooks atachado ao container en "/home/cookbooks", 
-e cunha variable de entorno ca ruta ao directorio de cookbooks no anfitrion (LOCAL_COOKBOOKS_PATH)
+2) Crear un docker ca imaxen 4eixos/cookbook_dev, co directorio donde están os repos dos cookbooks atachado ao container en "/home/cookbooks", e cunha variable de entorno ca ruta ao directorio de cookbooks no anfitrion (LOCAL_COOKBOOKS_PATH)
 
 ```
-docker run ­ti ­v /home/juan/cookbooks/:/home/cookbooks \ 
--e LOCAL_COOKBOOKS_PATH=/home/juan/cookbooks \ 
--e DOCKER_HOST=tcp://172.17.0.1:4243 \ 
+docker run ­-ti ­-v /home/alambike/chef_repo/:/home/chef_repo \ 
+-v /var/run/docker:/var/run/docker \
+-e LOCAL_COOKBOOKS_PATH=/home/alambike/cookbooks \ 
 4eixos/cookbooks_dev /bin/bash
 ```
 Ahora xa estaría o entorno montado e xa se poderían probar cookbooks con chef-solo e un node.json, 
@@ -45,15 +38,13 @@ as rutas dos cookbooks, e demais, e probar a man que todo funcionara ben, o cal 
 
 TEST-KITCHEN
 ============
-Con kitchen queda todo configurado dentro de cada cookbook, e ademáis xa te orienta para usar boas prácticas, preparar tests, 
-ten un container novo de cada vez ...
+Con kitchen queda todo configurado dentro de cada cookbook, e ademáis xa te orienta para usar boas prácticas, preparar tests, ten un container novo de cada vez ...
 
-3) Para usar kitchen, entrar dentro do directorio dun determinado cookbook que se queira probar (se non existe se crearía o directorio), 
-e editar (ou crear) o ficheiro .kitchen.yml
+3) Para usar kitchen, entrar dentro do directorio dun determinado cookbook que se queira probar (se non existe se crearía o directorio), e editar (ou crear) o ficheiro .kitchen.yml
 
 O fundamental para que chute neste entorno, con driver de docker, serían estos parámetros
 
-```
+```yaml
 ---
 driver:
   name: docker
@@ -94,6 +85,7 @@ suites:
         JSON DE ATRIBUTOS PARA PROBAR AS RECETAS
     }
 
+```
 
 SINTAXIS
 --------
@@ -130,6 +122,7 @@ user:kitchen, pass:kitchen
 kitchen verify <instance>
 
 SERVERSPEC
-==========
+--------
+
 Para facer os test, estamos usando esto:
 http://serverspec.org/
