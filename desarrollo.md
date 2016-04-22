@@ -1,40 +1,43 @@
 MONTANDO UN ENTORNO DE DESARROLLO DE CHEF CON DOCKER
 -----------------------------------------------------
-Con este tutorial non fai falta ruby nin chef instalado no anfitrion, xa que vamos a usar un container ca imaxen 4eixos/cookbooks_dev, dende onde lanzar test-kitchen co driver de docker, o cal vai a crear novos containers para facer as probas a traves do docker do anfitrion
+Con este tutorial non fai falta ruby nin chef instalado no anfitrion, xa que vamos a usar 
+un container ca imaxen 4eixos/cookbooks_dev, dende onde lanzar test-kitchen co driver de docker, 
+o cal vai a crear novos containers para facer as probas a traves do docker do anfitrion
 
-0) Se necesita ter docker instalado na maquina de desenrolo
-
-que escoite nun socket unix:
+0) Se necesita ter docker instalado na maquina de desenrolo escoitando no interfaz do bridge de docker
 
 ```
 # /etc/default/docker
 
-DOCKER_OPTS="-H unix:///var/run/docker.sock"
+DOCKER_OPTS="-H tcp://172.17.0.1:4243 -H unix:///var/run/docker.sock"
 ```
 
 1) Clonamos o repositorio de cookbooks nun directorio da máquina de traballo:
 p.ex /home/alambike/chef_repo
 
-```
+```sh
 > git clone git://github.com/prefapp/chef_repo.git /home/alambike/chef_repo
 ```
 
-1b) Si xa está clonado se poden actualizar os cookbooks cos últimos cambios con 
+2) Crear un ficheiro generico de configuracion para chef, p. exemplo en "/home/alambike/solo.rb"
 ```
-> git pull origin master
-```
-
-2) Crear un docker ca imaxen 4eixos/cookbook_dev, co directorio donde están os repos dos cookbooks atachado ao container en "/home/cookbooks", e cunha variable de entorno ca ruta ao directorio de cookbooks no anfitrion (LOCAL_COOKBOOKS_PATH)
+cookbook_path               ["/home/chef_repo/vendor_cookbooks","/home/chef_repo/cookbooks"]  
+ssl_verify_mode             :verify_peer
 
 ```
-docker run ­-ti ­-v /home/alambike/chef_repo/:/home/chef_repo \ 
+
+2) Crear un docker ca imaxen **4eixos/cookbook_dev**, co directorio donde están os repos dos cookbooks atachado ao container en "/home/chef_repo", 
+e cunha variable de entorno ca ruta ao directorio de cookbooks no anfitrion (LOCAL_COOKBOOKS_PATH)
+
+```sh
+docker run­-ti -v /home/alambike/chef_repo/:/home/chef_repo \ 
 -v /var/run/docker:/var/run/docker \
--e LOCAL_COOKBOOKS_PATH=/home/alambike/cookbooks \ 
-4eixos/cookbooks_dev /bin/bash
+-v /home/alambike/solo.rb:/etc/chef/solo.rb
+-e LOCAL_COOKBOOKS_PATH=/home/alambike/chef_repo \ 
+4eixos/cookbooks_dev bash
 ```
 Ahora xa estaría o entorno montado e xa se poderían probar cookbooks con chef-solo e un node.json, 
-pero sería necesario configurar o /etc/chef/solo.rb  (crear a carpeta) para poñer ben
-as rutas dos cookbooks, e demais, e probar a man que todo funcionara ben, o cal é un lio.
+Pero  probar a man que todo funcionara ben, non e nada cómodo.
 
 TEST-KITCHEN
 ============
@@ -51,14 +54,13 @@ driver:
   use_sudo: false
   disable_upstart: false
   remove_images: true
-  socket: <%= ENV['DOCKER_HOST'] || 'tcp://172.17.42.1:4243' %> # ip do gateway de docker e porto donde esta o demonio escoitando
+  socket: <%= ENV['DOCKER_HOST'] || 'tcp://172.17.0.1:4243' %>
 
 provisioner:
   name: chef_solo
   solo_rb: {
     "ssl_verify_mode": "verify_peer",
-    "recipe_url": "https://s3­eu­west­1.amazonaws.com/riyic/cookbooks.tar.gz",
-    "cookbook_path": ["/var/chef/cookbooks", "/home/cookbooks/"],
+    "cookbook_path": ["/home/chef_repo/vendor_cookbooks", "/home/chef_repo/cookbooks/"],
     "log_level": "debug",
 }
 
@@ -71,7 +73,7 @@ platforms:
       use_cache: false
       remove_images: false
       volume:
-        <%= ENV['LOCAL_COOKBOOKS_PATH'] %>:/home/cookbooks:ro
+        <%= ENV['LOCAL_COOKBOOKS_PATH'] %>:/home/chef_repo:ro
 
 suites:
   - name: default
@@ -87,15 +89,28 @@ suites:
 
 ```
 
+E lanzar o test-kitchen:
+
+```sh
+docker run­-ti --rm \
+-v /home/alambike/chef_repo/:/home/chef_repo \ 
+-v /var/run/docker.sock:/var/run/docker.sock \
+-v ${PWD}:/home/kitchen \
+-e LOCAL_COOKBOOKS_PATH=/home/alambike/chef_repo \
+-e DOCKER_HOST=tcp://172.17.0.1:4243 \
+4eixos/cookbooks_dev bash -c 'cd /home/kitchen && kitchen converge'
+```
+Ahora xa estaría o entorno montado e xa se poderían probar cookbooks con chef-solo e un node.json, 
+
 SINTAXIS
 --------
 A paxina de documentacion de test­kitchen é  http://kitchen.ci/
 
 - Probar a syntasis do .kitchen.yml e ver todas as instancias que hai configuradas e en que estado están:
 
+```sh
 kitchen list
 
-```
 Instance Driver Provisioner Last Action
 
 default­prefapp Docker ChefSolo <Not Created>
@@ -103,23 +118,29 @@ default­prefapp Docker ChefSolo <Not Created>
 
 - Probar a convergencia (crea un container e executen as recetas definidas no runlist da suite)
 
+```sh
 kitchen converge <instance>
+```
 
 (se non se pasa suite usa a primeira instancia que exista)
 
 - Para borrar un container, por exemplo para volver a executar a converxencia dende 0
 
+```sh
 kitchen destroy <instance>
+```
 
 - Para loguearse dentro de un container creado, por ssh
 
+```sh
 kitchen login <instance>
-
 user:kitchen, pass:kitchen
+```
 
 - Pasar os test ( definidos na carpeta do cookbook test/integration/<nome da suite>/serverspec)
-
+```
 kitchen verify <instance>
+```
 
 SERVERSPEC
 --------
