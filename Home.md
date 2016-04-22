@@ -1,3 +1,3 @@
 Wiki de chef-repo!
 
-# [Como montar entorno de desarrollo](/chef_repo/wiki/desarrollo)
+### [Como montar entorno de desarrollo](/prefapp/chef_repo/wiki/desarrollo)
