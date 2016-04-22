@@ -93,7 +93,7 @@ E lanzar o test-kitchen dende o directorio do cookbook:
 
 ```sh
 docker run­ -ti --rm \
--v ${PWD}/../..:/home/chef_repo \ 
+-v ${PWD}/../..:/home/chef_repo \
 -v ${PWD}:/home/kitchen \
 -e LOCAL_COOKBOOKS_PATH=${PWD}/../.. \
 -e DOCKER_HOST=tcp://172.17.0.1:4243 \
