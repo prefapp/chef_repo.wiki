@@ -73,7 +73,7 @@ platforms:
       use_cache: false
       remove_images: false
       volume:
-        <%= ENV['LOCAL_COOKBOOKS_PATH'] %>:/home/chef_repo:ro
+        <%=ENV['LOCAL_COOKBOOKS_PATH']%>:/home/chef_repo:ro
 
 suites:
   - name: default
@@ -89,14 +89,13 @@ suites:
 
 ```
 
-E lanzar o test-kitchen:
+E lanzar o test-kitchen dende o directorio do cookbook:
 
 ```sh
 docker run­-ti --rm \
--v /home/alambike/chef_repo/:/home/chef_repo \ 
--v /var/run/docker.sock:/var/run/docker.sock \
+-v ${PWD}/../..:/home/chef_repo \ 
 -v ${PWD}:/home/kitchen \
--e LOCAL_COOKBOOKS_PATH=/home/alambike/chef_repo \
+-e LOCAL_COOKBOOKS_PATH=${PWD}/../.. \
 -e DOCKER_HOST=tcp://172.17.0.1:4243 \
 4eixos/cookbooks_dev bash -c 'cd /home/kitchen && kitchen converge'
 ```
