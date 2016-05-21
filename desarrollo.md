@@ -30,10 +30,10 @@ ssl_verify_mode             :verify_peer
 e cunha variable de entorno ca ruta ao directorio de cookbooks no anfitrion (LOCAL_COOKBOOKS_PATH)
 
 ```sh
-docker run­-ti -v /home/alambike/chef_repo/:/home/chef_repo \ 
+docker run­-ti -v /home/alambike/chef_repo/:/home/chef_repo \
 -v /var/run/docker:/var/run/docker \
--v /home/alambike/solo.rb:/etc/chef/solo.rb
--e LOCAL_COOKBOOKS_PATH=/home/alambike/chef_repo \ 
+-v /home/alambike/solo.rb:/etc/chef/solo.rb \
+-e LOCAL_COOKBOOKS_PATH=/home/alambike/chef_repo \
 4eixos/cookbooks_dev bash
 ```
 Ahora xa estaría o entorno montado e xa se poderían probar cookbooks con chef-solo e un node.json, 
