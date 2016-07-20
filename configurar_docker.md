@@ -20,9 +20,8 @@ iface mydocker0 inet static
  ```
 
  - Ahora simplemente falta configurar o demonio de docker para que tire contra ese bridge, e escoite na interfaz local
+ ```
+ # /etc/default/docker
 
-```
-# /etc/default/docker
-
-DOCKER_OPTS="-H tcp://172.17.0.1:4243 -H unix:///var/run/docker.sock -b mydocker0"
-```
+ DOCKER_OPTS="-H tcp://172.17.0.1:4243 -H unix:///var/run/docker.sock -b mydocker0"
+ ```
