@@ -1,16 +1,11 @@
 MONTANDO UN ENTORNO DE DESARROLLO DE CHEF CON DOCKER
 -----------------------------------------------------
-Con este tutorial non fai falta ruby nin chef instalado no anfitrion, xa que vamos a usar 
-un container ca imaxen 4eixos/cookbooks_dev, dende onde lanzar test-kitchen co driver de docker, 
+Con este tutorial non fai falta ruby nin chef instalado no anfitrion, xa que vamos a usar
+un container ca imaxen 4eixos/cookbooks_dev, dende onde lanzar test-kitchen co driver de docker,
 o cal vai a crear novos containers para facer as probas a traves do docker do anfitrion
 
 0) Se necesita ter docker instalado na maquina de desenrolo escoitando no interfaz do bridge de docker
-
-```
-# /etc/default/docker
-
-DOCKER_OPTS="-H tcp://172.17.0.1:4243 -H unix:///var/run/docker.sock"
-```
+ver [configurar docker](/prefapp/chef_repo/wiki/docker)
 
 1) Clonamos o repositorio de cookbooks nun directorio da máquina de traballo:
 p.ex /home/alambike/chef_repo
@@ -26,7 +21,7 @@ ssl_verify_mode             :verify_peer
 
 ```
 
-2) Crear un docker ca imaxen **4eixos/cookbook_dev**, co directorio donde están os repos dos cookbooks atachado ao container en "/home/chef_repo", 
+2) Crear un docker ca imaxen **4eixos/cookbook_dev**, co directorio donde están os repos dos cookbooks atachado ao container en "/home/chef_repo",
 e cunha variable de entorno ca ruta ao directorio de cookbooks no anfitrion (LOCAL_COOKBOOKS_PATH)
 
 ```sh
@@ -36,7 +31,7 @@ docker run­-ti -v /home/alambike/chef_repo/:/home/chef_repo \
 -e LOCAL_COOKBOOKS_PATH=/home/alambike/chef_repo \
 4eixos/cookbooks_dev bash
 ```
-Ahora xa estaría o entorno montado e xa se poderían probar cookbooks con chef-solo e un node.json, 
+Ahora xa estaría o entorno montado e xa se poderían probar cookbooks con chef-solo e un node.json,
 Pero  probar a man que todo funcionara ben, non e nada cómodo.
 
 TEST-KITCHEN
@@ -99,7 +94,7 @@ docker run -ti --rm \
 -e DOCKER_HOST=tcp://172.17.0.1:4243 \
 4eixos/cookbooks_dev bash -c 'cd /home/kitchen && kitchen converge'
 ```
-Ahora xa estaría o entorno montado e xa se poderían probar cookbooks con chef-solo e un node.json, 
+Ahora xa estaría o entorno montado e xa se poderían probar cookbooks con chef-solo e un node.json,
 
 SINTAXIS
 --------
