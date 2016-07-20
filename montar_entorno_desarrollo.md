@@ -5,7 +5,7 @@ un container ca imaxen 4eixos/cookbooks_dev, dende onde lanzar test-kitchen co d
 o cal vai a crear novos containers para facer as probas a traves do docker do anfitrion
 
 0) Se necesita ter docker instalado na maquina de desenrolo escoitando no interfaz do bridge de docker
-ver [configurar docker](/prefapp/chef_repo/wiki/docker)
+ver [configurar docker](/prefapp/chef_repo/wiki/configurar_docker)
 
 1) Clonamos o repositorio de cookbooks nun directorio da máquina de traballo:
 p.ex /home/alambike/chef_repo
